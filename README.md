@@ -30,6 +30,7 @@ The homepage timeline displays these milestones:
 | 13 December 2026 | Awards ceremony |
 
 The registration pages display fees of **LKR 2,000 per school team** and **LKR 1,000 per university team member**. Registration is date-gated from **27 October through 4 December 2026 (Sri Lanka time)** in the frontend and server handlers.
+The official timeline still lists **4 December 2026** as the submission deadline; the submission portal and its backend accept entries through **8 December 2026 at 11:59 PM Sri Lanka time**.
 
 ## Pages and routes
 

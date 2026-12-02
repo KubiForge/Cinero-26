@@ -193,7 +193,7 @@ export default defineConfig(({ mode }) => {
                 return res.end(
                   JSON.stringify({
                     success: false,
-                    message: 'Registration and film submissions closed on 4 December 2026.',
+                    message: 'Registration closed on 4 December 2026.',
                   })
                 )
               }

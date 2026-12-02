@@ -22,8 +22,9 @@ import './App.css';
 
 // Registration opens automatically on 27 October 2026 at 00:00 AM (SL Time / UTC+5:30)
 const REGISTRATION_OPEN_TIME = new Date('2026-10-27T00:00:00+05:30').getTime();
-// Registration stays open through the submission deadline on 4 December 2026 (SL Time / UTC+5:30)
+// Registration stays open through 4 December 2026 (SL Time / UTC+5:30)
 const REGISTRATION_CLOSE_TIME = new Date('2026-12-05T00:00:00+05:30').getTime();
+const FILM_SUBMISSION_CLOSE_TIME = new Date('2026-12-09T00:00:00+05:30').getTime();
 const MAX_TIMEOUT_DELAY = 2_147_483_647;
 
 const ENFORCE_REGISTRATION_DATES = true;
@@ -31,6 +32,7 @@ const ENFORCE_REGISTRATION_DATES = true;
 const isRegistrationClosed = () => Date.now() >= REGISTRATION_CLOSE_TIME;
 const isRegistrationOpen = () =>
   !isRegistrationClosed() && (!ENFORCE_REGISTRATION_DATES || Date.now() >= REGISTRATION_OPEN_TIME);
+const isFilmSubmissionClosed = () => Date.now() >= FILM_SUBMISSION_CLOSE_TIME;
 
 const showRegistrationNotOpenAlert = () => {
   void Swal.fire({
@@ -47,7 +49,19 @@ const showRegistrationNotOpenAlert = () => {
 const showRegistrationClosedAlert = () => {
   void Swal.fire({
     title: 'Registration closed',
-    text: 'Registration and film submissions closed on 4 December 2026.',
+    text: 'Registration closed on 4 December 2026.',
+    icon: 'error',
+    confirmButtonText: 'OK',
+    confirmButtonColor: '#d4a642',
+    background: '#171518',
+    color: '#fff',
+  });
+};
+
+const showFilmSubmissionClosedAlert = () => {
+  void Swal.fire({
+    title: 'Film submission closed',
+    text: 'Film submissions closed on 8 December 2026 at 11:59 PM Sri Lanka time.',
     icon: 'error',
     confirmButtonText: 'OK',
     confirmButtonColor: '#d4a642',
@@ -148,6 +162,41 @@ function App() {
     };
   }, [currentPage]);
 
+  useEffect(() => {
+    if (
+      currentPage !== 'film-submission-selection'
+      && currentPage !== 'film-submission-school'
+      && currentPage !== 'film-submission-university'
+    ) return;
+
+    const closeSubmissionPage = () => {
+      showFilmSubmissionClosedAlert();
+      setCurrentPage('home');
+      window.history.replaceState({}, '', '/');
+      window.scrollTo({ top: 0 });
+    };
+
+    let closeTimer: number | undefined;
+    const scheduleSubmissionClose = () => {
+      const timeUntilClose = FILM_SUBMISSION_CLOSE_TIME - Date.now();
+      if (timeUntilClose <= 0) {
+        closeSubmissionPage();
+        return;
+      }
+
+      closeTimer = window.setTimeout(
+        scheduleSubmissionClose,
+        Math.min(timeUntilClose, MAX_TIMEOUT_DELAY),
+      );
+    };
+
+    closeTimer = window.setTimeout(scheduleSubmissionClose, 0);
+
+    return () => {
+      if (closeTimer !== undefined) window.clearTimeout(closeTimer);
+    };
+  }, [currentPage]);
+
   const pageLoader = showLoader ? (
     <div
       className={`site-loader${isLoading ? '' : ' site-loader--dismissed'}`}
@@ -169,14 +218,29 @@ function App() {
     }
 
     if (path === '/submission') {
+      if (isFilmSubmissionClosed()) {
+        showFilmSubmissionClosedAlert();
+        window.history.replaceState({}, '', '/');
+        return 'home';
+      }
       return 'film-submission-selection';
     }
 
     if (path === '/submission/school') {
+      if (isFilmSubmissionClosed()) {
+        showFilmSubmissionClosedAlert();
+        window.history.replaceState({}, '', '/');
+        return 'home';
+      }
       return 'film-submission-school';
     }
 
     if (path === '/submission/university') {
+      if (isFilmSubmissionClosed()) {
+        showFilmSubmissionClosedAlert();
+        window.history.replaceState({}, '', '/');
+        return 'home';
+      }
       return 'film-submission-university';
     }
 
@@ -395,6 +459,11 @@ function App() {
     }
 
     if (href === '#register') {
+      if (isRegistrationClosed()) {
+        showRegistrationClosedAlert();
+        return;
+      }
+
       const scrollToRegisterSection = () => {
         document.getElementById('register')?.scrollIntoView({ behavior: 'smooth' });
       };

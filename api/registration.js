@@ -20,7 +20,7 @@ export default async function handler(req, res) {
   if (Date.now() >= registrationCloseTime) {
     return res.status(403).json({
       success: false,
-      message: 'Registration and film submissions closed on 4 December 2026.',
+      message: 'Registration closed on 4 December 2026.',
     });
   }
 
