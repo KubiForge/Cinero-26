@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import TimelineSection from './components/TimelineSection';
-import HoliAnnouncementModal from './components/HoliAnnouncementModal';
 import GuidelinesSection from './components/GuidelinesSection';
 import ContactSection from './components/ContactSection';
 import Footer from './components/Footer';
@@ -20,31 +19,13 @@ import Swal from 'sweetalert2';
 import 'sweetalert2/dist/sweetalert2.min.css';
 import './App.css';
 
-// Registration opens automatically on 27 October 2026 at 00:00 AM (SL Time / UTC+5:30)
-const REGISTRATION_OPEN_TIME = new Date('2026-10-27T00:00:00+05:30').getTime();
-// Registration stays open through 4 December 2026 (SL Time / UTC+5:30)
 const REGISTRATION_CLOSE_TIME = new Date('2026-12-05T00:00:00+05:30').getTime();
-const FILM_SUBMISSION_CLOSE_TIME = new Date('2026-12-09T00:00:00+05:30').getTime();
+const FILM_SUBMISSION_CLOSE_TIME = new Date('2026-12-08T23:59:00+05:30').getTime();
 const MAX_TIMEOUT_DELAY = 2_147_483_647;
 
-const ENFORCE_REGISTRATION_DATES = true;
-
 const isRegistrationClosed = () => Date.now() >= REGISTRATION_CLOSE_TIME;
-const isRegistrationOpen = () =>
-  !isRegistrationClosed() && (!ENFORCE_REGISTRATION_DATES || Date.now() >= REGISTRATION_OPEN_TIME);
+const isRegistrationOpen = () => !isRegistrationClosed();
 const isFilmSubmissionClosed = () => Date.now() >= FILM_SUBMISSION_CLOSE_TIME;
-
-const showRegistrationNotOpenAlert = () => {
-  void Swal.fire({
-    title: 'Registration not started yet',
-    text: 'Registration opens on 27 October 2026 at 12:00 AM Sri Lanka time.',
-    icon: 'error',
-    confirmButtonText: 'OK',
-    confirmButtonColor: '#d4a642',
-    background: '#171518',
-    color: '#fff',
-  });
-};
 
 const showRegistrationClosedAlert = () => {
   void Swal.fire({
@@ -70,14 +51,6 @@ const showFilmSubmissionClosedAlert = () => {
   });
 };
 
-const showRegistrationUnavailableAlert = () => {
-  if (isRegistrationClosed()) {
-    showRegistrationClosedAlert();
-  } else {
-    showRegistrationNotOpenAlert();
-  }
-};
-
 type PageName =
   | 'home'
   | 'about'
@@ -101,33 +74,6 @@ function App() {
   const [selectedCategory, setSelectedCategory] = useState<'university' | 'school'>('university');
   const [isLoading, setIsLoading] = useState(true);
   const [showLoader, setShowLoader] = useState(true);
-
-  useEffect(() => {
-    const minimumDisplayTime = 450;
-    const startedAt = Date.now();
-    let hideTimer: number | undefined;
-    let removeTimer: number | undefined;
-
-    const finishLoading = () => {
-      const remainingTime = Math.max(0, minimumDisplayTime - (Date.now() - startedAt));
-      hideTimer = window.setTimeout(() => {
-        setIsLoading(false);
-        removeTimer = window.setTimeout(() => setShowLoader(false), 350);
-      }, remainingTime);
-    };
-
-    if (document.readyState === 'complete') {
-      finishLoading();
-    } else {
-      window.addEventListener('load', finishLoading, { once: true });
-    }
-
-    return () => {
-      window.removeEventListener('load', finishLoading);
-      if (hideTimer !== undefined) window.clearTimeout(hideTimer);
-      if (removeTimer !== undefined) window.clearTimeout(removeTimer);
-    };
-  }, []);
 
   useEffect(() => {
     if (currentPage !== 'register') return;
@@ -161,6 +107,33 @@ function App() {
       if (closeTimer !== undefined) window.clearTimeout(closeTimer);
     };
   }, [currentPage]);
+
+  useEffect(() => {
+    const minimumDisplayTime = 450;
+    const startedAt = Date.now();
+    let hideTimer: number | undefined;
+    let removeTimer: number | undefined;
+
+    const finishLoading = () => {
+      const remainingTime = Math.max(0, minimumDisplayTime - (Date.now() - startedAt));
+      hideTimer = window.setTimeout(() => {
+        setIsLoading(false);
+        removeTimer = window.setTimeout(() => setShowLoader(false), 350);
+      }, remainingTime);
+    };
+
+    if (document.readyState === 'complete') {
+      finishLoading();
+    } else {
+      window.addEventListener('load', finishLoading, { once: true });
+    }
+
+    return () => {
+      window.removeEventListener('load', finishLoading);
+      if (hideTimer !== undefined) window.clearTimeout(hideTimer);
+      if (removeTimer !== undefined) window.clearTimeout(removeTimer);
+    };
+  }, []);
 
   useEffect(() => {
     if (
@@ -278,7 +251,7 @@ function App() {
 
     if (hash === '#register-page' || hash === '#register-form') {
       if (!isRegistrationOpen()) {
-        showRegistrationUnavailableAlert();
+        showRegistrationClosedAlert();
         window.location.hash = '#register';
         return 'home';
       }
@@ -450,11 +423,14 @@ function App() {
 
     if (href === '#register-page' || href === '#register-form') {
       if (!isRegistrationOpen()) {
-        showRegistrationUnavailableAlert();
+        showRegistrationClosedAlert();
         return;
       }
       setCurrentPage('register');
       window.location.hash = '#register-page';
+      window.setTimeout(() => {
+        window.scrollTo({ top: 0 });
+      }, 80);
       return;
     }
 
@@ -678,7 +654,6 @@ function App() {
   return (
     <>
       {pageLoader}
-      <HoliAnnouncementModal />
       <Navbar onNavigate={handleNavClick} />
       <main>
         {/* Hero Section */}

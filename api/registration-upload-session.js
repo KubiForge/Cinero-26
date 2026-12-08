@@ -17,7 +17,9 @@ export default async function handler(req, res) {
   if (Date.now() < registrationOpenTime || Date.now() >= registrationCloseTime) {
     return res.status(403).json({
       success: false,
-      message: 'Registration is not currently open.',
+      message: Date.now() < registrationOpenTime
+        ? 'Registration has not started yet.'
+        : 'Registration closed on 4 December 2026.',
     });
   }
 
