@@ -25,12 +25,12 @@ The homepage timeline displays these milestones:
 |---|---|
 | 27 October 2026 | Registration opens |
 | 15 November 2026 | Film submissions open |
-| 9 December 2026 | Submissions close; registration closed on 4 December |
+| 10 December 2026 | Submissions close; registration closed on 4 December |
 | 13 December 2026 | Official short-film screening |
 | 13 December 2026 | Awards ceremony |
 
 The registration pages display fees of **LKR 2,000 per school team** and **LKR 1,000 per university team member**. Registration is date-gated from **27 October through 4 December 2026 (Sri Lanka time)** in the frontend and server handlers.
-The official timeline lists **9 December 2026** as the submission deadline. The submission portal and its backend accept entries through **9 December 2026 at 11:59 PM Sri Lanka time**.
+The official timeline lists **10 December 2026** as the submission deadline. The submission portal and its backend accept entries through **10 December 2026 at 11:59 PM Sri Lanka time**.
 
 ## Pages and routes
 

@@ -56,7 +56,7 @@ function doPost(e) {
   if (Date.now() >= registrationCloseTime) {
     return jsonResponse({
       status: "error",
-      message: "Registration and film submissions closed on 4 December 2026."
+      message: "Registration closed on 4 December 2026."
     });
   }
 
@@ -528,7 +528,7 @@ var FILM_SUBMISSION_HEADERS = [
 
 function isFilmSubmissionOpen() {
   var openTime = new Date("2026-10-27T00:00:00+05:30").getTime();
-  var closeTime = new Date("2026-12-09T23:59:00+05:30").getTime();
+  var closeTime = new Date("2026-12-10T23:59:00+05:30").getTime();
   return Date.now() >= openTime && Date.now() < closeTime;
 }
 

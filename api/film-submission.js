@@ -2,7 +2,7 @@ import { callGalleryScript } from '../lib/server/gallery.js';
 import uploadSessionHandler from '../lib/server/film-submission-upload-session.js';
 
 const CATEGORIES = new Set(['school', 'university']);
-const FILM_SUBMISSION_CLOSE_TIME = new Date('2026-12-09T23:59:00+05:30').getTime();
+const FILM_SUBMISSION_CLOSE_TIME = new Date('2026-12-10T23:59:00+05:30').getTime();
 
 function parseBody(body) {
   if (typeof body !== 'string') return body;
@@ -33,7 +33,7 @@ export default async function handler(req, res) {
   if (Date.now() >= FILM_SUBMISSION_CLOSE_TIME) {
     return res.status(403).json({
       success: false,
-      message: 'Film submissions closed on 9 December 2026 at 11:59 PM Sri Lanka time.',
+      message: 'Film submissions closed on 10 December 2026 at 11:59 PM Sri Lanka time.',
     });
   }
 
