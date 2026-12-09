@@ -20,7 +20,7 @@ import 'sweetalert2/dist/sweetalert2.min.css';
 import './App.css';
 
 const REGISTRATION_CLOSE_TIME = new Date('2026-12-05T00:00:00+05:30').getTime();
-const FILM_SUBMISSION_CLOSE_TIME = new Date('2026-12-08T23:59:00+05:30').getTime();
+const FILM_SUBMISSION_CLOSE_TIME = new Date('2026-12-09T23:59:00+05:30').getTime();
 const MAX_TIMEOUT_DELAY = 2_147_483_647;
 
 const isRegistrationClosed = () => Date.now() >= REGISTRATION_CLOSE_TIME;
@@ -42,7 +42,7 @@ const showRegistrationClosedAlert = () => {
 const showFilmSubmissionClosedAlert = () => {
   void Swal.fire({
     title: 'Film submission closed',
-    text: 'Film submissions closed on 8 December 2026 at 11:59 PM Sri Lanka time.',
+    text: 'Film submissions closed on 9 December 2026 at 11:59 PM Sri Lanka time.',
     icon: 'error',
     confirmButtonText: 'OK',
     confirmButtonColor: '#d4a642',
