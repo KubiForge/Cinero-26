@@ -33,10 +33,10 @@ const TIMELINE_EVENTS: TimelineEvent[] = [
   {
     id: 3,
     stepNumber: '03',
-    dateLabel: '04 DEC 2026',
-    startDate: '2026-12-04',
-    title: 'Registration & Submission Close',
-    description: 'Final day to register a team or submit a short film.',
+    dateLabel: '11 DEC 2026',
+    startDate: '2026-12-11',
+    title: 'Submission Close',
+    description: 'Final day to submit a short film.',
     iconType: 'document',
   },
   {
