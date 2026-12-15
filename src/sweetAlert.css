@@ -122,3 +122,70 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+.start-announcement-popup.swal2-popup {
+  width: min(34rem, calc(100vw - 1.5rem)) !important;
+  max-height: calc(100dvh - 1.5rem);
+  overflow: hidden !important;
+  padding: 0 !important;
+  border: 1px solid rgba(213, 164, 62, 0.48);
+  border-radius: 1rem;
+  background: #130d10 !important;
+}
+
+.swal2-container.swal2-backdrop-show {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.start-announcement-popup__image {
+  display: block;
+  width: 100% !important;
+  max-height: calc(100dvh - 1.5rem);
+  height: auto !important;
+  margin: 0 !important;
+  object-fit: contain;
+}
+
+.start-announcement-popup .swal2-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: rgba(15, 13, 16, 0.72);
+  color: #fff;
+  font-size: 1.75rem;
+  line-height: 1;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+  transform-origin: center;
+  animation: start-announcement-close-in 350ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition: transform 180ms ease, background-color 180ms ease, color 180ms ease;
+}
+
+.start-announcement-popup .swal2-close:hover {
+  transform: rotate(90deg) scale(1.08);
+  background: rgba(213, 164, 62, 0.92);
+  color: #130d10;
+}
+
+@keyframes start-announcement-close-in {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .start-announcement-popup .swal2-close {
+    animation: none;
+    transition: none;
+  }
+}

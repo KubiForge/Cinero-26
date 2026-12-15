@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import TimelineSection from './components/TimelineSection';
@@ -11,6 +11,7 @@ import RegistrationPage from './pages/Registration';
 import FilmSubmissionPage, { FilmSubmissionSelectionPage } from './pages/FilmSubmission';
 import GalleryUploadPage from './pages/GalleryUpload';
 import HoliGalleryPage from './pages/HoliGallery';
+import ResultsPage from './pages/Results';
 import CrewLoginPage from './pages/CrewLogin';
 import CrewDashboardPage from './pages/CrewDashboard';
 import CrewGalleryReviewPage from './pages/CrewGalleryReview';
@@ -61,6 +62,8 @@ type PageName =
   | 'film-submission-university'
   | 'gallery-upload'
   | 'holi-gallery'
+  | 'nominees'
+  | 'winners'
   | 'crew-login'
   | 'crew-dashboard'
   | 'crew-dashboard-school'
@@ -74,6 +77,12 @@ function App() {
   const [selectedCategory, setSelectedCategory] = useState<'university' | 'school'>('university');
   const [isLoading, setIsLoading] = useState(true);
   const [showLoader, setShowLoader] = useState(true);
+  const navigationEntry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  const isBrowserRefresh = navigationEntry?.type === 'reload';
+  const shouldReturnHomeOnRefresh = useRef(isBrowserRefresh);
+  const [shouldShowStartPopup] = useState(
+    () => localStorage.getItem('cinero-start-popup-seen') !== 'true',
+  );
 
   useEffect(() => {
     if (currentPage !== 'register') return;
@@ -81,10 +90,8 @@ function App() {
     const closeRegistrationPage = () => {
       showRegistrationClosedAlert();
       setCurrentPage('home');
-      window.location.hash = '#register';
-      window.setTimeout(() => {
-        document.getElementById('register')?.scrollIntoView({ behavior: 'smooth' });
-      }, 80);
+      window.location.hash = '#home';
+      window.setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 80);
     };
 
     let closeTimer: number | undefined;
@@ -134,6 +141,30 @@ function App() {
       if (removeTimer !== undefined) window.clearTimeout(removeTimer);
     };
   }, []);
+
+  useEffect(() => {
+    if (showLoader || !shouldShowStartPopup) return;
+
+    localStorage.setItem('cinero-start-popup-seen', 'true');
+
+    void Swal.fire({
+      imageUrl: '/images/start.png',
+      imageAlt: "CINERO'26 Final Ceremony and Film Screening - Coming Soon",
+      imageWidth: '100%',
+      imageHeight: 'auto',
+      width: '34rem',
+      padding: 0,
+      background: '#130d10',
+      showCloseButton: true,
+      showConfirmButton: false,
+      allowOutsideClick: true,
+      allowEscapeKey: true,
+      customClass: {
+        popup: 'start-announcement-popup',
+        image: 'start-announcement-popup__image',
+      },
+    });
+  }, [isBrowserRefresh, showLoader, shouldShowStartPopup]);
 
   useEffect(() => {
     if (
@@ -221,6 +252,14 @@ function App() {
       return 'holi-gallery';
     }
 
+    if (path === '/nominees') {
+      return 'nominees';
+    }
+
+    if (path === '/winners') {
+      return 'winners';
+    }
+
     if (path === '/crew/login' || path === '/crew/login/' || hash === '#hr-crew-login' || hash === '#crew-login') {
       return 'crew-login';
     }
@@ -249,17 +288,13 @@ function App() {
       return 'crew-university-registrations';
     }
 
-    if (hash === '#register-page' || hash === '#register-form') {
+    if (hash === '#register' || hash === '#register-page' || hash === '#register-form') {
       if (!isRegistrationOpen()) {
         showRegistrationClosedAlert();
-        window.location.hash = '#register';
+        window.location.hash = '#home';
         return 'home';
       }
       return 'register';
-    }
-
-    if (hash === '#register') {
-      return 'home';
     }
 
     if (hash === '#guidelines-university') {
@@ -326,6 +361,14 @@ function App() {
 
   useEffect(() => {
     const handleRouteChange = async () => {
+      if (shouldReturnHomeOnRefresh.current) {
+        shouldReturnHomeOnRefresh.current = false;
+        window.history.replaceState({}, '', '/#home');
+        setCurrentPage('home');
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        return;
+      }
+
       const nextPage = resolveRouteFromLocation();
       if (
         nextPage === 'crew-dashboard'
@@ -398,6 +441,21 @@ function App() {
 
   const handleNavClick = (href: string) => {
     const currentPath = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
+    if (href === '/nominees' || href === '/winners') {
+      const page = href === '/nominees' ? 'nominees' : 'winners';
+      setCurrentPage(page);
+      window.history.pushState({}, '', href);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+
+    if (
+      (currentPage === 'nominees' || currentPage === 'winners')
+      && href.startsWith('#')
+    ) {
+      window.history.pushState({}, '', '/');
+    }
+
     if (
       (currentPage === 'gallery-upload' && currentPath === '/gallery/upload')
       || (currentPage === 'holi-gallery' && currentPath === '/holi-gallery')
@@ -421,7 +479,7 @@ function App() {
       return;
     }
 
-    if (href === '#register-page' || href === '#register-form') {
+    if (href === '#register' || href === '#register-page' || href === '#register-form') {
       if (!isRegistrationOpen()) {
         showRegistrationClosedAlert();
         return;
@@ -431,28 +489,6 @@ function App() {
       window.setTimeout(() => {
         window.scrollTo({ top: 0 });
       }, 80);
-      return;
-    }
-
-    if (href === '#register') {
-      if (isRegistrationClosed()) {
-        showRegistrationClosedAlert();
-        return;
-      }
-
-      const scrollToRegisterSection = () => {
-        document.getElementById('register')?.scrollIntoView({ behavior: 'smooth' });
-      };
-
-      if (currentPage !== 'home') {
-        setCurrentPage('home');
-        window.location.hash = '#register';
-        window.setTimeout(scrollToRegisterSection, 80);
-        return;
-      }
-
-      window.location.hash = '#register';
-      scrollToRegisterSection();
       return;
     }
 
@@ -650,6 +686,17 @@ function App() {
     );
   }
 
+  if (currentPage === 'nominees' || currentPage === 'winners') {
+    return (
+      <>
+        {pageLoader}
+        <Navbar onNavigate={handleNavClick} variant="solid" />
+        <ResultsPage type={currentPage} />
+        <Footer onNavigate={handleNavClick} />
+      </>
+    );
+  }
+
   // ── HOME PAGE ──
   return (
     <>
@@ -744,52 +791,6 @@ function App() {
 
         {/* Guidelines Section on Home Page */}
         <GuidelinesSection onSelectCategory={handleOpenCategoryGuidelines} />
-
-        {/* Register Section */}
-        <section id="register" className="section section--register">
-          <picture className="section-bg-art section-bg-art--register" aria-hidden="true">
-            <source
-              type="image/webp"
-              media="(max-width: 768px)"
-              srcSet="/images/registration-background-480.webp 480w, /images/registration-background-960.webp 960w"
-              sizes="100vw"
-            />
-            <source
-              type="image/webp"
-              srcSet="/images/registration-background-960.webp 960w, /images/registration-background-1600.webp 1600w"
-              sizes="100vw"
-            />
-            <img
-              src="/images/background%20for%20registration%20section%20and%20page.png"
-              alt=""
-              width={1672}
-              height={941}
-              loading="lazy"
-              decoding="async"
-            />
-          </picture>
-          <div className="section-container">
-            <div className="register-card">
-              <div className="guidelines-section__eyebrow register-card__eyebrow">
-                <span className="eyebrow-text">CINERO'26</span>
-                <span className="eyebrow-line" />
-              </div>
-              <h2 className="register-card__title">REGISTRATION</h2>
-              <p>
-                Register your film crew and team entry for CINERO'26.<br />
-                Be heard, be recognized, and take the first step towards the spotlight.
-              </p>
-              <button
-                type="button"
-                className="register-btn"
-                onClick={() => handleNavClick('#register-page')}
-              >
-                <span>Register Your Team</span>
-                <span className="about-preview__button-arrow" aria-hidden="true">→</span>
-              </button>
-            </div>
-          </div>
-        </section>
 
         {/* Contact Section */}
         <ContactSection />

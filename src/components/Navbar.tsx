@@ -11,7 +11,9 @@ interface NavbarProps {
 export default function Navbar({ onNavigate, variant = 'overlay' }: NavbarProps = {}) {
   const [active, setActive] = useState(() => {
     const path = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
-    return path === '/holi-gallery' ? path : window.location.hash || '#home';
+    return ['/holi-gallery', '/nominees', '/winners'].includes(path)
+      ? path
+      : window.location.hash || '#home';
   });
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -73,57 +75,20 @@ export default function Navbar({ onNavigate, variant = 'overlay' }: NavbarProps 
               <li key={link.href}>
                 <a
                   href={link.href}
-                  className={`navbar__link ${active === link.href ? "is-active" : ""}`}
+                  className={`navbar__link ${
+                    link.href === '/nominees'
+                      ? 'navbar__result-link navbar__result-link--nominees'
+                      : link.href === '/winners'
+                        ? 'navbar__result-link navbar__result-link--winners'
+                        : ''
+                  } ${active === link.href ? "is-active" : ""}`}
                   onClick={() => handleNav(link.href)}
                 >
                   {link.label}
                 </a>
               </li>
             ))}
-            <li>
-              <a
-                href="/holi-gallery"
-                className={`navbar__link ${active === '/holi-gallery' ? 'is-active' : ''}`}
-                onClick={(event) => {
-                  event.preventDefault();
-                  handleNav('/holi-gallery');
-                }}
-              >
-                Holi Gallery
-              </a>
-            </li>
           </ul>
-
-            <div className="navbar__actions">
-              <a
-                href="#register"
-                className="navbar__register"
-                onClick={() => handleNav("#register")}
-              >
-                Register
-              </a>
-              <span className="navbar__action-divider" aria-hidden="true" />
-              <a
-                href="#hr-crew-login"
-                className="navbar__crew-login"
-                onClick={() => handleNav("#hr-crew-login")}
-              >
-                <svg
-                  className="navbar__crew-icon"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="8" r="3.5" />
-                  <path d="M5 20a7 7 0 0 1 14 0" />
-                </svg>
-                Crew Login
-              </a>
-            </div>
         </nav>
       </div>
     </header>

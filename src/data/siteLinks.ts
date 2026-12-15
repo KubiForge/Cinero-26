@@ -4,6 +4,8 @@ export const siteNavigationLinks = [
   { label: 'Timeline', href: '#timeline' },
   { label: 'Guidelines', href: '#guidelines' },
   { label: 'Contact', href: '#contact' },
+  { label: 'Nominees', href: '/nominees' },
+  { label: 'Winners', href: '/winners' },
 ] as const;
 
 export const footerCategoryLinks = [

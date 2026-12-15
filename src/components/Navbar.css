@@ -125,6 +125,63 @@
   color: var(--nav-gold);
 }
 
+.navbar__result-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.24);
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.navbar__link.navbar__result-link::after {
+  display: none;
+}
+
+.navbar__link.navbar__result-link--nominees,
+.navbar__link.navbar__result-link--nominees:hover,
+.navbar__link.navbar__result-link--nominees.is-active {
+  border-color: var(--nav-gold);
+  background: rgba(15, 13, 16, 0.24);
+  color: var(--nav-gold);
+}
+
+.navbar__link.navbar__result-link--nominees:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #f2cd70, #d5a43e);
+  color: #1b1919;
+  box-shadow: 0 8px 24px rgba(213, 164, 62, 0.32);
+}
+
+.navbar__link.navbar__result-link--winners,
+.navbar__link.navbar__result-link--winners:hover,
+.navbar__link.navbar__result-link--winners.is-active {
+  border-color: rgba(244, 62, 62, 0.82);
+  background: linear-gradient(135deg, rgba(94, 10, 15, 0.96), rgba(43, 7, 10, 0.98));
+  color: #fff;
+}
+
+.navbar__link.navbar__result-link--winners:hover {
+  transform: translateY(-2px);
+  border-color: #ff6268;
+  background: linear-gradient(135deg, #a71922, #650d14);
+  box-shadow: 0 8px 24px rgba(210, 26, 36, 0.32);
+}
+
+.navbar__link.navbar__result-link:focus-visible {
+  outline: 2px solid #f5d77f;
+  outline-offset: 3px;
+}
+
 .navbar__link:hover::after,
 .navbar__link.is-active::after {
   transform: scaleX(1);
@@ -358,6 +415,18 @@
   .navbar__link:hover,
   .navbar__link.is-active {
     background: rgba(213, 164, 62, 0.12);
+  }
+
+  .navbar__link.navbar__result-link {
+    width: 100%;
+    min-height: 48px;
+    margin: 3px 0;
+    border-radius: 12px;
+  }
+
+  .navbar__link.navbar__result-link--nominees:hover,
+  .navbar__link.navbar__result-link--winners:hover {
+    transform: none;
   }
 
   .navbar__register {
