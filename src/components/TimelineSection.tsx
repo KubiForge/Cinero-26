@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './TimelineSection.css';
 
 export interface TimelineEvent {
@@ -63,7 +63,7 @@ function getLocalDateTimestamp(date: Date): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }
 
-function calculateActiveIndex(events: TimelineEvent[]): number {
+function calculateNextEventIndex(events: TimelineEvent[]): number {
   const currentTimestamp = getLocalDateTimestamp(new Date());
 
   const firstEventDate = new Date(`${events[0].startDate}T00:00:00`);
@@ -74,10 +74,7 @@ function calculateActiveIndex(events: TimelineEvent[]): number {
 
   for (let i = 0; i < events.length; i++) {
     const start = getLocalDateTimestamp(new Date(`${events[i].startDate}T00:00:00`));
-    const nextStart = i < events.length - 1
-      ? getLocalDateTimestamp(new Date(`${events[i + 1].startDate}T00:00:00`))
-      : Infinity;
-    if (currentTimestamp >= start && currentTimestamp < nextStart) {
+    if (currentTimestamp <= start) {
       return i;
     }
   }
@@ -94,13 +91,42 @@ function getTimelineStatus(
 
   if (today < firstEvent) return 'UPCOMING EVENT';
   if (today > lastEvent) return 'LATEST MILESTONE';
-  return 'CURRENT EVENT';
+
+  const currentEvent = events.find((event) => (
+    getLocalDateTimestamp(new Date(`${event.startDate}T00:00:00`)) === today
+  ));
+  return currentEvent ? 'CURRENT EVENT' : 'UPCOMING EVENT';
 }
 
 export const TimelineSection: React.FC = () => {
-  const autoActiveIndex = useMemo(() => calculateActiveIndex(TIMELINE_EVENTS), []);
-  const timelineStatus = useMemo(() => getTimelineStatus(TIMELINE_EVENTS), []);
+  const [autoActiveIndex, setAutoActiveIndex] = useState(() => calculateNextEventIndex(TIMELINE_EVENTS));
+  const [timelineStatus, setTimelineStatus] = useState(() => getTimelineStatus(TIMELINE_EVENTS));
   const [selectedIndex, setSelectedIndex] = useState<number>(autoActiveIndex);
+  const previousAutoIndexRef = useRef(autoActiveIndex);
+
+  useEffect(() => {
+    const updateNextEvent = () => {
+      const nextIndex = calculateNextEventIndex(TIMELINE_EVENTS);
+      const nextStatus = getTimelineStatus(TIMELINE_EVENTS);
+
+      setSelectedIndex((currentIndex) => (
+        currentIndex === previousAutoIndexRef.current
+          ? nextIndex
+          : currentIndex
+      ));
+      setAutoActiveIndex(nextIndex);
+      setTimelineStatus(nextStatus);
+      previousAutoIndexRef.current = nextIndex;
+    };
+
+    const intervalId = window.setInterval(updateNextEvent, 60_000);
+    document.addEventListener('visibilitychange', updateNextEvent);
+
+    return () => {
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', updateNextEvent);
+    };
+  }, []);
 
   const activeEvent = TIMELINE_EVENTS[selectedIndex];
 

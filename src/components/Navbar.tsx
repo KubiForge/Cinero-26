@@ -11,7 +11,7 @@ interface NavbarProps {
 export default function Navbar({ onNavigate, variant = 'overlay' }: NavbarProps = {}) {
   const [active, setActive] = useState(() => {
     const path = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
-    return ['/holi-gallery', '/nominees', '/winners'].includes(path)
+    return ['/holi-gallery', '/winners'].includes(path)
       ? path
       : window.location.hash || '#home';
   });
@@ -76,11 +76,9 @@ export default function Navbar({ onNavigate, variant = 'overlay' }: NavbarProps 
                 <a
                   href={link.href}
                   className={`navbar__link ${
-                    link.href === '/nominees'
-                      ? 'navbar__result-link navbar__result-link--nominees'
-                      : link.href === '/winners'
-                        ? 'navbar__result-link navbar__result-link--winners'
-                        : ''
+                    link.href === '/winners'
+                      ? 'navbar__result-link navbar__result-link--winners'
+                      : ''
                   } ${active === link.href ? "is-active" : ""}`}
                   onClick={() => handleNav(link.href)}
                 >

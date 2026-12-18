@@ -1,9 +1,5 @@
 import './Results.css';
 
-type ResultsPageProps = {
-  type: 'nominees' | 'winners';
-};
-
 const awards = [
   'Best Film',
   'Best Director',
@@ -13,15 +9,10 @@ const awards = [
   'Acting',
 ] as const;
 
-export default function ResultsPage({ type }: ResultsPageProps) {
-  const isNomineesPage = type === 'nominees';
-  const title = isNomineesPage ? 'Nominees' : 'Winners';
-  const summary = isNomineesPage
-    ? 'Meet the films and filmmakers selected for recognition at CINERO’26.'
-    : 'Celebrate the films and filmmakers recognized at CINERO’26.';
-  const announcement = isNomineesPage
-    ? 'Official nominees will be announced soon.'
-    : 'Official award results will be announced soon.';
+export default function ResultsPage() {
+  const title = 'Winners';
+  const summary = 'Celebrate the films and filmmakers recognized at CINERO’26.';
+  const announcement = 'Official award results will be announced soon.';
 
   return (
     <main className="results-page">
@@ -43,14 +34,12 @@ export default function ResultsPage({ type }: ResultsPageProps) {
               <span className="results-category__number" aria-hidden="true">26</span>
               <div>
                 <span className="results-category__division">CINERO'26</span>
-                <h2>{isNomineesPage ? 'Official Nominees' : 'Award Winners'}</h2>
+                <h2>Award Winners</h2>
               </div>
             </header>
 
             <p className="results-category__description">
-              {isNomineesPage
-                ? 'The official nominees and their films will be revealed here.'
-                : 'The official award recipients and their films will be revealed here.'}
+              The official award recipients and their films will be revealed here.
             </p>
 
             <div className="results-category__awards-heading">Awards and recognitions</div>

@@ -147,21 +147,6 @@
   display: none;
 }
 
-.navbar__link.navbar__result-link--nominees,
-.navbar__link.navbar__result-link--nominees:hover,
-.navbar__link.navbar__result-link--nominees.is-active {
-  border-color: var(--nav-gold);
-  background: rgba(15, 13, 16, 0.24);
-  color: var(--nav-gold);
-}
-
-.navbar__link.navbar__result-link--nominees:hover {
-  transform: translateY(-2px);
-  background: linear-gradient(135deg, #f2cd70, #d5a43e);
-  color: #1b1919;
-  box-shadow: 0 8px 24px rgba(213, 164, 62, 0.32);
-}
-
 .navbar__link.navbar__result-link--winners,
 .navbar__link.navbar__result-link--winners:hover,
 .navbar__link.navbar__result-link--winners.is-active {
@@ -424,7 +409,6 @@
     border-radius: 12px;
   }
 
-  .navbar__link.navbar__result-link--nominees:hover,
   .navbar__link.navbar__result-link--winners:hover {
     transform: none;
   }

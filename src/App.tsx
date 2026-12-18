@@ -62,7 +62,6 @@ type PageName =
   | 'film-submission-university'
   | 'gallery-upload'
   | 'holi-gallery'
-  | 'nominees'
   | 'winners'
   | 'crew-login'
   | 'crew-dashboard'
@@ -80,9 +79,7 @@ function App() {
   const navigationEntry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
   const isBrowserRefresh = navigationEntry?.type === 'reload';
   const shouldReturnHomeOnRefresh = useRef(isBrowserRefresh);
-  const [shouldShowStartPopup] = useState(
-    () => localStorage.getItem('cinero-start-popup-seen') !== 'true',
-  );
+  const startPopupShown = useRef(false);
 
   useEffect(() => {
     if (currentPage !== 'register') return;
@@ -143,9 +140,8 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (showLoader || !shouldShowStartPopup) return;
-
-    localStorage.setItem('cinero-start-popup-seen', 'true');
+    if (showLoader || startPopupShown.current) return;
+    startPopupShown.current = true;
 
     void Swal.fire({
       imageUrl: '/images/start.png',
@@ -164,7 +160,7 @@ function App() {
         image: 'start-announcement-popup__image',
       },
     });
-  }, [isBrowserRefresh, showLoader, shouldShowStartPopup]);
+  }, [showLoader]);
 
   useEffect(() => {
     if (
@@ -250,10 +246,6 @@ function App() {
 
     if (path === '/holi-gallery') {
       return 'holi-gallery';
-    }
-
-    if (path === '/nominees') {
-      return 'nominees';
     }
 
     if (path === '/winners') {
@@ -441,16 +433,15 @@ function App() {
 
   const handleNavClick = (href: string) => {
     const currentPath = window.location.pathname.toLowerCase().replace(/\/+$/, '') || '/';
-    if (href === '/nominees' || href === '/winners') {
-      const page = href === '/nominees' ? 'nominees' : 'winners';
-      setCurrentPage(page);
+    if (href === '/winners') {
+      setCurrentPage('winners');
       window.history.pushState({}, '', href);
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
     if (
-      (currentPage === 'nominees' || currentPage === 'winners')
+      currentPage === 'winners'
       && href.startsWith('#')
     ) {
       window.history.pushState({}, '', '/');
@@ -686,12 +677,12 @@ function App() {
     );
   }
 
-  if (currentPage === 'nominees' || currentPage === 'winners') {
+  if (currentPage === 'winners') {
     return (
       <>
         {pageLoader}
         <Navbar onNavigate={handleNavClick} variant="solid" />
-        <ResultsPage type={currentPage} />
+        <ResultsPage />
         <Footer onNavigate={handleNavClick} />
       </>
     );

@@ -124,7 +124,7 @@
 }
 
 .start-announcement-popup.swal2-popup {
-  width: min(34rem, calc(100vw - 1.5rem)) !important;
+  width: min(34rem, calc(100vw - 1.5rem), calc((100dvh - 1.5rem) * 0.6667)) !important;
   max-height: calc(100dvh - 1.5rem);
   overflow: hidden !important;
   padding: 0 !important;
@@ -169,6 +169,43 @@
   transform: rotate(90deg) scale(1.08);
   background: rgba(213, 164, 62, 0.92);
   color: #130d10;
+}
+
+@media (max-width: 480px) {
+  .start-announcement-popup.swal2-popup {
+    width: min(calc(100vw - 1rem), calc((100dvh - 1rem) * 0.6667)) !important;
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    border-radius: 0.75rem;
+  }
+
+  .start-announcement-popup__image {
+    max-height: calc(100dvh - 1rem);
+  }
+
+  .start-announcement-popup .swal2-close {
+    top: 0.375rem;
+    right: 0.375rem;
+    width: 2.125rem;
+    height: 2.125rem;
+    font-size: 1.35rem;
+  }
+}
+
+@media (max-height: 520px) {
+  .start-announcement-popup.swal2-popup {
+    width: min(calc(100vw - 1rem), calc((100dvh - 0.75rem) * 0.6667)) !important;
+    max-height: calc(100dvh - 0.75rem);
+  }
+
+  .start-announcement-popup__image {
+    max-height: calc(100dvh - 0.75rem);
+  }
+
+  .start-announcement-popup .swal2-close {
+    top: 0.25rem;
+    right: 0.25rem;
+  }
 }
 
 @keyframes start-announcement-close-in {
